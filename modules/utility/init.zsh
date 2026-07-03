@@ -76,7 +76,9 @@ if zstyle -T ':prezto:module:utility' safe-ops; then
 fi
 
 # ls
-if [[ ${(@M)${(f)"$(ls --version 2>&1)"}:#*(GNU|lsd|uutils) *} ]]; then
+_ls_version="$(ls --version 2>&1)"
+
+if [[ ${(@M)${(f)_ls_version}:#*(GNU|lsd|uutils) *} ]]; then
   # GNU Core Utilities
 
   if zstyle -T ':prezto:module:utility:ls' dirs-first; then
@@ -141,13 +143,14 @@ else
   alias lr='ll -R'         # Lists human readable sizes, recursively.
   alias lt='ll -tr'        # Lists sorted by date, most recent last.
   alias lu='lt -u'         # Lists sorted by date, most recent last, shows access time.
-  alias lx='ll -XB'        # Lists sorted by extension (GNU only).
   alias sl='ls'            # Correction for common spelling error.
 
-  if [[ ${(@M)${(f)"$(ls --version 2>&1)"}:#*GNU *} ]]; then
+  if [[ ${(@M)${(f)_ls_version}:#*GNU *} ]]; then
     alias lx='ll -XB'      # Lists sorted by extension (GNU only).
   fi
 fi
+
+unset _ls_version
 
 # use neovim instead of vim
 if type "lvim" > /dev/null; then

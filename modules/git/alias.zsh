@@ -216,7 +216,7 @@ if ! zstyle -t ':prezto:module:git:alias' skip; then
   alias glo='git log --topo-order --pretty=format:"$_git_log_oneline_with_author_format"'
   alias glp='git log --patch'
   alias glr='git log --topo-order --pretty=format:"$_git_log_brief_format"'
-  alias glS='git log --show-signature'
+  alias glS='git log --topo-order --show-signature --pretty=format:"${_git_log_medium_format}"'
   alias gls='git log --topo-order --stat --pretty=format:"$_git_log_medium_format"'
   alias glf='git log --reflog --topo-order --graph --pretty=format:"${_git_log_oneline_with_author_format}"'
   alias glF='git log --reflog --all --topo-order --graph --pretty=format:"${_git_log_oneline_with_author_format}"'
@@ -300,7 +300,9 @@ if ! zstyle -t ':prezto:module:git:alias' skip; then
 
   # Working Copy (w)
   alias gwc='git clean --dry-run'
-  alias gwC='git clean --force -d'
+  alias gwC='git clean -d --force'
+  alias gwx='git rm -r'
+  alias gwX='git rm -r --force'
   alias gwD='git diff --no-ext-diff --word-diff'
   alias gwd='git diff --no-ext-diff'
   alias gwR='git reset --hard'
@@ -310,11 +312,13 @@ if ! zstyle -t ':prezto:module:git:alias' skip; then
   alias gwX='git rm -r --force'
   alias gwx='git rm -r'
 
-  # Work Tree (W)
+  # Worktree management (W)
   alias gWa='git worktree add'
-  alias gWx='git worktree remove'
-  alias gWX='git worktree remove -f'
   alias gWl='git worktree list'
+  alias gWx='git worktree remove'
+  alias gWX='git worktree remove --force'
+  alias gWm='git worktree move'
+  alias gWc='git worktree prune'
 
   if type gh > /dev/null; then
     # github pr command
