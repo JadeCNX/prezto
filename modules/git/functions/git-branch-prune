@@ -10,38 +10,43 @@ if [ -z "$branch" ]; then
   branch=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@^origin/@@')
   [ -z "$branch" ] && branch=master
 fi
+local tmp=$(mktemp -t merged-branches.XXXXXX) || return 1
+{
 if [ "$remote_mode" -eq 1 ]; then
-  git branch -r --merged "origin/$branch" | grep -vE ' -> ' | sed 's/^ *origin\///' >! /tmp/merged-branches
-  $EDITOR /tmp/merged-branches
-  if [ ! -s /tmp/merged-branches ]; then
+  git branch -r --merged "origin/$branch" | grep -vE ' -> ' | sed 's/^ *origin\///' >! "$tmp"
+  $EDITOR "$tmp"
+  if [ ! -s "$tmp" ]; then
     echo "No branches to delete."
     return
   fi
   echo "About to delete the following remote branches:"
-  cat /tmp/merged-branches
+  cat "$tmp"
   echo "Are you sure? [y/N] "
   read confirm
   if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
-    xargs git push --delete origin </tmp/merged-branches
+    xargs git push --delete origin <"$tmp"
   else
     echo "Aborted. No branches were deleted."
   fi
 else
-  git branch --merged "$branch" >! /tmp/merged-branches
-  $EDITOR /tmp/merged-branches
-  if [ ! -s /tmp/merged-branches ]; then
+  git branch --merged "$branch" | sed 's/^[*+]* *//' >! "$tmp"
+  $EDITOR "$tmp"
+  if [ ! -s "$tmp" ]; then
     echo "No branches to delete."
     return
   fi
   echo "About to delete the following local branches:"
-  cat /tmp/merged-branches
+  cat "$tmp"
   echo "Are you sure? [y/N] "
   read confirm
   if [ "$confirm" = "y" ] || [ "$confirm" = "Y" ]; then
-    xargs git branch -d </tmp/merged-branches
+    xargs git branch -d <"$tmp"
   else
     echo "Aborted. No branches were deleted."
   fi
 fi
+} always {
+  command rm -f -- "$tmp"
+}
 
 # }
